@@ -44,6 +44,15 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.9em}
 .ldbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ldbtns button:disabled{opacity:.4;cursor:default}.ldpred{margin-left:6px;cursor:pointer;font-size:.9rem}.ldpred input{accent-color:var(--ac);margin-right:6px}
 .ldtest{margin-top:10px;min-height:1.6em;font-size:.92rem}
 </style>
+<style>
+.trloop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}.trloop span{border:1px solid var(--bd);border-radius:10px;padding:5px 10px;font-size:.85rem;background:var(--card)}.trloop span b{display:block;font-size:.85rem}.trloop i{font-style:normal;color:var(--mut)}
+.trctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}.trctl button:disabled{opacity:.4;cursor:default}.trlr{margin-left:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem;color:var(--mut)}.trlr button{padding:3px 10px;font-size:.85rem}.trlr button.on{border-color:var(--ac);color:var(--fg);font-weight:700;background:color-mix(in srgb,var(--ac) 14%,var(--card))}
+.trmain{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}.trchart{flex:2 1 380px;overflow-x:auto}.trside{flex:1 1 230px;border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:10px;padding:8px 12px;font-size:.88rem;min-height:11em}.trside code{font-size:.82rem}.trside div{margin:4px 0}
+#trsvg text{font:11px ui-monospace,Menlo,monospace;fill:var(--mut)}#trsvg .cl{fill:var(--fg);font-weight:700}
+.trstat{margin:8px 0;font-weight:600;min-height:1.6em}
+.trtab{width:100%;border-collapse:collapse;font-size:.9rem}.trtab th{text-align:left;color:var(--mut);font-weight:600;padding:4px 8px 4px 0;font-size:.8rem}.trtab td{padding:5px 8px 5px 0;border-top:1px dashed var(--bd);white-space:nowrap}.trtab .ok{color:var(--ac);font-weight:700}.trtab .no{color:var(--mut)}
+.trk{position:relative;height:14px;width:150px;background:var(--bd);border-radius:9px;margin:2px 0}.trk .tg{position:absolute;top:-3px;width:3px;height:20px;background:var(--fg);transform:translateX(-50%);border-radius:2px}.trk .pd{position:absolute;top:1px;width:12px;height:12px;border-radius:50%;background:var(--ac);border:2px solid var(--card);transform:translateX(-50%);transition:left .07s linear}
+</style>
 </head><body><main>
 <style>.hl{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--ac) 45%,transparent) 62%);padding:0 .1em}.cta{display:inline-block;padding:10px 20px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);text-decoration:none;font-weight:600;margin:4px 8px 4px 0}.cta:hover{border-color:var(--ac)}.cta.p{background:var(--ac);color:var(--bg);border-color:var(--ac)}.hs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:16px 0 10px}.hs div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 14px;color:var(--mut);font-size:.85rem}.hs b{display:block;color:var(--ac);font-size:1.8rem;line-height:1.1}</style><p class='k' style='margin-top:28px'>micrograd · Backprop from Scratch</p>
 <h1 style='font-size:clamp(2.2rem,7vw,3.6rem)'>How does a neural network actually <span class='hl'>learn</span>?</h1>
@@ -214,8 +223,17 @@ for step in range(50):
 
 <h2 id='descent'>Gradient descent: how the ball finds the bottom</h2><div class='card'><p><b>The idea:</b> a network has a <b>knob</b> called w. The curve shows how wrong the network is (the <b>loss</b>) for every setting of that knob. Lower is better, so we want the ball at the very bottom, where w = 3. Real networks have thousands of knobs; here we look at just one so you can see what happens.</p><ul><li><b>Ball</b> = where the knob is right now.</li><li><b>Bright line</b> = the slope under the ball. It tells you which way is downhill.</li><li><b>Learning rate (lr)</b> = how big a step you take. Small = slow but safe. Too big = you jump over the bottom.</li></ul><p><b>The rule for each step:</b> slope = 2 × (w − 3), then new w = old w − lr × slope. Why minus? A positive slope means “the loss goes up if I raise w”, so we lower w, and the other way round.</p><p><b>Try this:</b> (1) press <b>Step</b> a few times and watch the ball roll. (2) Tap the three presets below and compare. (3) Notice that the steps get smaller near the bottom, because the slope flattens out.</p></div>
 <div class='card'><div style='overflow-x:auto'><svg id='ds' viewBox='0 0 640 262' style='min-width:520px;width:100%' role='img' aria-label='Ball rolling down a loss curve'></svg></div><label>Learning rate = <b id='dl'></b><input type='range' id='dr' min='0.05' max='1.1' step='0.05' value='0.2'></label><p id='do' class='mut' style='min-height:3em'></p><button class='p' id='ds1'>Step</button> <button id='da'>Auto-run</button> <button id='dz'>Reset</button><div style='margin-top:10px'><span class='mut'>Try a preset (it runs by itself):</span> <button data-lr='0.05'>Tiny steps (0.05)</button> <button data-lr='0.4'>Just right (0.4)</button> <button data-lr='1.05'>Too big (1.05)</button></div></div>
-<h2 id='train'>Watch a real network learn</h2><div class='card'><p><b>What you are about to see:</b> a small network (3 inputs → 4 → 4 → 1 output) has to learn 4 examples. For each example it should answer <b>+1</b> or <b>−1</b>. Its weights start random, so at first it guesses badly.</p><p>Press the button. It repeats the same loop as the ball, 50 times: <b>forward</b> (make predictions) → <b>loss</b> (how wrong?) → <b>backward</b> (a gradient for every weight) → <b>update</b> (nudge each weight downhill). It is the same micrograd code from the builds, running in your browser.</p><p><b>How to read it:</b> in the chart, sideways is the training step and up is the loss. A line sloping down means the network is learning. The table underneath compares its answers with the correct ones.</p><p class='mut'>Weights start random, so each run looks a little different. If the line stays flat, press again (an unlucky start).</p></div>
-<div class='card'><div style='overflow-x:auto'><svg id='ls' viewBox='0 0 520 220' style='min-width:420px;width:100%' role='img' aria-label='Loss versus training step'></svg></div><p id='lo' class='mut'>Press the button to train.</p><div id='lp' style='overflow-x:auto'></div><button class='p' id='lt'>▶ Train the network (50 steps)</button></div>
+<h2 id='train'>Watch a real network learn</h2>
+<div class='card trw'><p style='margin-top:0'><b>The task:</b> a tiny network (3 inputs → 4 → 4 → 1 output, <b>41</b> weights and biases) must learn 4 examples. Each one should come out as <b>+1</b> or <b>−1</b>. The weights start random, so at first it guesses badly.</p>
+<div class='trloop'><span><b>1 · forward</b>make predictions</span><i>→</i><span><b>2 · loss</b>how wrong?</span><i>→</i><span><b>3 · backward</b>a gradient for every weight</span><i>→</i><span><b>4 · update</b>w −= lr × grad</span><i>↺</i></div>
+<p class='mut' style='margin-bottom:0'>Press <b>Train</b>. This loop runs 50 times, using the same micrograd code from the builds, right in your browser. Watch three things: the <b>loss line falling</b>, the <b>● dots sliding onto the ▌ targets</b>, and <b>one weight</b> being nudged at every step.</p></div>
+<div class='card trw'>
+<div class='trctl'><button class='p' id='trgo'>▶ Train the network</button> <button id='trre' disabled>↻ Replay</button>
+<span class='trlr'>Learning rate <button data-tlr='0.01'>0.01 · tiny</button><button data-tlr='0.05' class='on'>0.05 · good</button><button data-tlr='0.3'>0.3 · big</button><button data-tlr='1'>1.0 · too big</button></span></div>
+<div class='trmain'><div class='trchart'><svg id='trsvg' viewBox='0 0 520 220' style='min-width:380px;width:100%' role='img' aria-label='Loss versus training step'></svg></div><div class='trside' id='trside'></div></div>
+<p id='trstat' class='trstat'>Press Train to start.</p>
+<div style='overflow-x:auto'><div id='trtab'></div></div>
+<p id='trout' style='min-height:3em;margin:.6em 0 0'></p></div>
 <h2>Piece by piece, with expected output</h2><p class='mut'>The full class is in Build 01. Here it is in small parts. Open one, read the one-line meaning, then compare your output.</p>
 <details class='card'><summary><b>__init__</b>: what a Value remembers</summary><p>Five things: the number, its gradient (starts 0), who made it, and how. <code>_backward</code> is empty until an operation fills it.</p><pre>class Value:
     def __init__(self, data, _children=(), _op=''):
@@ -267,7 +285,7 @@ print(a.grad, b.grad, c.grad, f.grad)</pre><p class='mut'>Expected output: <code
 <div class="card"><h3>Slow or deep recursion</h3>Fine for toy nets. For big graphs, build the topological order iteratively.</div></div>
 
 <h2 id="next">What to build next</h2>
-<ul><li>Add <code>__pow__</code>, <code>exp</code>, <code>relu</code> and a division op</li><li>Verify every gradient against PyTorch with the same inputs</li><li>Draw the graph with graphviz and label data and grad</li><li>Train on a small dataset such as two moons</li><li>Swap the squared error for a softmax and cross-entropy loss</li></ul>
+<ul><li><b>Next notes:</b> makemore (character-level language model), then how the loss works in SFT</li><li>Add <code>__pow__</code>, <code>exp</code>, <code>relu</code> and a division op</li><li>Verify every gradient against PyTorch with the same inputs</li><li>Draw the graph with graphviz and label data and grad</li><li>Train on a small dataset such as two moons</li><li>Swap the squared error for a softmax and cross-entropy loss</li></ul>
 <p class="mut" style="margin-top:40px">micrograd notes · written from Karpathy’s lecture; check details against the original repo and video.</p>
 </main>
 <script>
@@ -380,15 +398,46 @@ function back(r){var tp=[],seen=new Set();(function w(v){if(!seen.has(v)){seen.a
 function rnd(){return new V(Math.random()*2-1)}
 function mk(sz){var m=[];for(var a=0;a<sz.length-1;a++){var L=[];for(var b=0;b<sz[a+1];b++){var w=[];for(var c=0;c<sz[a];c++)w.push(rnd());L.push({w:w,b:rnd()})}m.push(L)}return m}
 function fwd(m,x){var a=x.map(function(v){return new V(v)});m.forEach(function(L){var prev=a;a=L.map(function(n){var t=n.b;for(var q=0;q<n.w.length;q++)t=add(t,mul(n.w[q],prev[q]));return th(t)})});return a[0]}
-var xs=[[2,3,-1],[3,-1,0.5],[0.5,1,1],[1,1,-1]],ys=[1,-1,-1,1],ls=$('ls');
-function chart(Ls){var mx=Math.max.apply(null,Ls),X=function(k){return 44+k*(466/(Ls.length-1))},Y=function(v){return 14+(1-v/mx)*170},pts=Ls.map(function(v,k){return X(k).toFixed(1)+','+Y(v).toFixed(1)}).join(' ');
-ls.innerHTML="<line x1='44' y1='14' x2='44' y2='184' style='stroke:var(--bd)'/><line x1='44' y1='184' x2='510' y2='184' style='stroke:var(--bd)'/><polyline points='"+pts+"' style='fill:none;stroke:var(--ac);stroke-width:2.5'/><g style='fill:var(--mut);font:11px ui-monospace,Menlo,monospace'><text x='4' y='20'>"+mx.toFixed(2)+"</text><text x='4' y='188'>0</text><text x='40' y='204'>step 0</text><text x='452' y='204'>step "+(Ls.length-1)+"</text><text x='150' y='216'>sideways: training step · up: loss (how wrong, lower is better)</text></g>"}
-$('lt').onclick=function(){var m=mk([3,4,4,1]),ps=[];m.forEach(function(L){L.forEach(function(n){ps=ps.concat(n.w,[n.b])})});var Ls=[];
-for(var t=0;t<50;t++){var loss=new V(0);for(var r=0;r<4;r++){var d=add(fwd(m,xs[r]),new V(-ys[r]));loss=add(loss,mul(d,d))}ps.forEach(function(p){p.g=0});back(loss);ps.forEach(function(p){p.d-=0.05*p.g});Ls.push(loss.d)}
-chart(Ls);var sg=function(n){return String(n).replace('-','−')},pr=xs.map(function(x){return fwd(m,x).d}),ok=0,rows='';
-pr.forEach(function(p,k){var good=Math.abs(p-ys[k])<.5;if(good)ok++;rows+='<tr><td>('+xs[k].join(', ')+')</td><td>'+(ys[k]>0?'+1':'−1')+'</td><td><b>'+sg(p.toFixed(2))+'</b></td><td>'+(good?'✓ close':'✗ not yet')+'</td></tr>'});
-$('lp').innerHTML="<table style='width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0'><tr style='text-align:left;color:var(--mut)'><th>Input (3 numbers)</th><th>Correct answer</th><th>Network says</th><th>Within 0.5?</th></tr>"+rows+'</table>';
-$('lo').innerHTML='Loss went from <b>'+Ls[0].toFixed(2)+'</b> to <b>'+Ls[49].toFixed(3)+'</b> ('+Math.round((1-Ls[49]/Ls[0])*100)+'% lower). '+ok+' of 4 answers are now close to correct. Press again for a new random start and a new curve.'};
+var xs=[[2,3,-1],[3,-1,0.5],[0.5,1,1],[1,1,-1]],ys=[1,-1,-1,1],LR=0.05,R=null,tmr=null,sv=$('trsvg');
+function fz(n,d){return n.toFixed(d).replace('-','−')}
+function trainRun(){var m=mk([3,4,4,1]),ps=[],out=[];m.forEach(function(L){L.forEach(function(n){ps=ps.concat(n.w,[n.b])})});var w=ps[0];
+for(var t=0;t<=50;t++){var loss=new V(0),pr=[];for(var r=0;r<4;r++){var o=fwd(m,xs[r]);pr.push(o.d);var d=add(o,new V(-ys[r]));loss=add(loss,mul(d,d))}
+ var rec={loss:loss.d,pr:pr,w:w.d};
+ if(t<50){ps.forEach(function(p){p.g=0});back(loss);rec.g=w.g;ps.forEach(function(p){p.d-=LR*p.g});rec.w2=w.d}
+ out.push(rec)}return out}
+function drawChart(i){var Ls=R?R.map(function(r){return r.loss}):[],mx=Ls.length?Math.max.apply(null,Ls):1,X=function(k){return 52+k*(452/50)},Y=function(v){return 24+(1-v/mx)*152},h="";
+ [0,0.5,1].forEach(function(f){var y=Y(mx*f);h+="<line x1='52' y1='"+y+"' x2='504' y2='"+y+"' style='stroke:var(--bd);stroke-dasharray:"+(f?'3 4':'0')+"'/><text x='46' y='"+(y+4)+"' text-anchor='end'>"+fz(mx*f,mx>=10?0:1)+"</text>"});
+ [0,25,50].forEach(function(k){h+="<text x='"+X(k)+"' y='194' text-anchor='middle'>"+k+"</text>"});
+ h+="<text x='52' y='12'>loss (how wrong: lower is better)</text><text x='278' y='212' text-anchor='middle'>training step →</text>";
+ if(R&&i>=0){var pts=[];for(var k=0;k<=i;k++)pts.push(X(k).toFixed(1)+','+Y(Ls[k]).toFixed(1));
+  h+="<polyline points='"+pts.join(' ')+"' style='fill:none;stroke:var(--ac);stroke-width:2.8;stroke-linejoin:round'/><circle cx='"+X(i)+"' cy='"+Y(Ls[i])+"' r='5' style='fill:var(--ac)'/><text class='cl' x='"+Math.min(X(i)+9,470)+"' y='"+Math.max(Y(Ls[i])-8,22)+"'>"+fz(Ls[i],Ls[i]<1?3:2)+"</text>"}
+ sv.innerHTML=h}
+function drawTab(i){var h="<table class='trtab'><tr><th>Input (3 numbers)</th><th>Correct</th><th>Before</th><th>Now</th><th>● network · ▌ target (−1 … +1)</th><th></th></tr>";
+ for(var r=0;r<4;r++){var p=R?R[i].pr[r]:null,p0=R?R[0].pr[r]:null,ok=p!==null&&Math.abs(p-ys[r])<.5;
+  h+="<tr><td>("+xs[r].join(', ').replace(/-/g,'−')+")</td><td><b>"+(ys[r]>0?'+1':'−1')+"</b></td><td class='mut'>"+(R?fz(p0,2):'–')+"</td><td><b>"+(R?fz(p,2):'–')+"</b></td>"+
+  "<td><div class='trk'><i class='tg' style='left:"+((ys[r]+1)/2*100)+"%'></i>"+(R?"<i class='pd' style='left:"+Math.max(0,Math.min(100,(p+1)/2*100))+"%'></i>":"")+"</div></td><td class='"+(R?(ok?'ok':'no'):'')+"'>"+(R?(ok?'✓ close':'✗ not yet'):'')+"</td></tr>"}
+ $('trtab').innerHTML=h+"</table>"}
+function drawSide(i){var h="<div><b>Follow one weight</b><br><span class='mut'>the first weight of the first neuron</span></div>";
+ if(!R){h+="<div class='mut'>Press Train to follow a single weight through the loop.</div>"}
+ else{var r=R[i];
+  if(i<50){var g=r.g;h+="<div>now: <code>w = "+fz(r.w,3)+"</code></div><div>backward gave: <code>grad = "+fz(g,3)+"</code></div><div>update: <code>w − lr × grad</code><br><code>= "+fz(r.w,3)+" − "+LR+" × "+(g<0?'('+fz(g,3)+')':fz(g,3))+" = <b>"+fz(r.w2,3)+"</b></code></div><div class='mut'>"+(g<0?"Gradient is negative: raising w lowers the loss, so w goes <b>up</b>.":g>0?"Gradient is positive: raising w raises the loss, so w goes <b>down</b>.":"Gradient is zero: w stays.")+"</div>"}
+  else{h+="<div>Training finished.</div><div>w moved from <code>"+fz(R[0].w,3)+"</code> to <code>"+fz(r.w,3)+"</code> over 50 nudges.</div><div class='mut'>The same thing happened to all 41 weights at once.</div>"}}
+ $('trside').innerHTML=h}
+function drawStat(i){$('trstat').innerHTML=R?"Step "+i+" of 50 · loss <b>"+fz(R[i].loss,R[i].loss<1?3:2)+"</b>":"Press Train to start."}
+function frame(i){drawChart(i);drawTab(i);drawSide(i);drawStat(i)}
+function summary(){var l0=R[0].loss,l1=R[50].loss,drop=(1-l1/l0)*100,ok=0;R[50].pr.forEach(function(p,r){if(Math.abs(p-ys[r])<.5)ok++});
+ var pct=drop>=99?drop.toFixed(1):Math.round(drop),msg;
+ if(l1>l0)msg="The loss ended <b>higher</b> than it started. A learning rate of "+LR+" is too big: each update overshoots the bottom and the weights bounce around. Try 0.05.";
+ else if(l1>0.3*l0)msg="The loss did not fall much. Either this was an unlucky random start, or the learning rate ("+LR+") is a poor fit. Press Train again, or try 0.05.";
+ else msg="The network learned this task: "+ok+" of 4 answers are now close to correct.";
+ $('trout').innerHTML="Loss went from <b>"+fz(l0,2)+"</b> to <b>"+fz(l1,l1<1?3:2)+"</b> ("+(l1>l0?'up '+Math.round(-drop)+'%':pct+'% lower')+"). "+msg+" Press Train again for a new random start."}
+function play(){clearInterval(tmr);$('trout').innerHTML='';$('trre').disabled=false;var i=0;
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){frame(50);summary();return}
+ frame(0);tmr=setInterval(function(){i++;frame(i);if(i>=50){clearInterval(tmr);summary()}},75)}
+function train(){R=trainRun();play()}
+$('trgo').onclick=train;$('trre').onclick=function(){if(R)play()};
+document.querySelectorAll('.trlr button').forEach(function(bt){bt.onclick=function(){LR=+bt.getAttribute('data-tlr');document.querySelectorAll('.trlr button').forEach(function(x){x.classList.toggle('on',x===bt)});train()}});
+frame(0);R=null;drawChart(-1);drawTab(0);drawSide(0);drawStat(0);
 })();
 </script><script>
 (function(){
